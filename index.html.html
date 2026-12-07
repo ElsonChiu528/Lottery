@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>스피또 긁어볼래? 💖 韓文版偶像簽售刮刮樂</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Jua, Black Han Sans, Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --font-kr-round: 'Jua', sans-serif;
+      --font-kr-heavy: 'Black Han Sans', 'Jua', sans-serif;
+      --font-ui: 'Noto Sans TC', 'Jua', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.3s ease;
+    }
+
+    /* 背景模式：柔和奶油粉漸層 vs 剪映/CapCut 綠幕去背 (#00b140) */
+    body.bg-pastel {
+      background: linear-gradient(155deg, #fff5f8 0%, #ffe8f0 100%);
+    }
+    body.bg-greenscreen {
+      background: #00b140 !important;
+    }
+
+    /* 韓綜粗白邊貼紙字體效果 (paint-order + 多層白描邊陰影) */
+    .kr-sticker-pink {
+      font-family: var(--font-kr-round);
+      color: #ff2e7e;
+      -webkit-text-stroke: 6.5px #ffffff;
+      paint-order: stroke fill;
+      text-shadow:
+        0 3px 0 #ffffff,
+        0 -3px 0 #ffffff,
+        3px 0 0 #ffffff,
+        -3px 0 0 #ffffff,
+        2.5px 2.5px 0 #ffffff,
+        -2.5px -2.5px 0 #ffffff,
+        2.5px -2.5px 0 #ffffff,
+        -2.5px 2.5px 0 #ffffff,
+        0 4px 8px rgba(190, 35, 95, 0.25);
+    }
+
+    .kr-sticker-black {
+      font-family: var(--font-kr-round);
+      color: #1a1a1a;
+      -webkit-text-stroke: 6.5px #ffffff;
+      paint-order: stroke fill;
+      text-shadow:
+        0 3px 0 #ffffff,
+        0 -3px 0 #ffffff,
+        3px 0 0 #ffffff,
+        -3px 0 0 #ffffff,
+        2.5px 2.5px 0 #ffffff,
+        -2.5px -2.5px 0 #ffffff,
+        2.5px -2.5px 0 #ffffff,
+        -2.5px 2.5px 0 #ffffff,
+        0 4px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .kr-sticker-kkwang {
+      font-family: var(--font-kr-heavy);
+      color: #1a1a1a;
+      -webkit-text-stroke: 6px #ffffff;
+      paint-order: stroke fill;
+      text-shadow:
+        0 3px 0 #ffffff,
+        0 -3px 0 #ffffff,
+        3px 0 0 #ffffff,
+        -3px 0 0 #ffffff,
+        0 5px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .kr-sticker-burst {
+      font-family: var(--font-kr-heavy);
+      color: #ff331f;
+      -webkit-text-stroke: 6px #ffffff;
+      paint-order: stroke fill;
+      text-shadow:
+        0 3px 0 #ffffff,
+        0 -3px 0 #ffffff,
+        3px 0 0 #ffffff,
+        -3px 0 0 #ffffff,
+        2px 2px 0 #1a1a1a,
+        0 5px 10px rgba(180, 20, 0, 0.35);
+    }
+
+    /* 韓國 스피또 橫向票券外框 (1.45 : 1 比例, max-width 420px) */
+    .spitto-outer {
+      width: min(92vw, 420px);
+      aspect-ratio: 1.45 / 1;
+      background-color: #f48fb1;
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow:
+        0 14px 32px rgba(212, 74, 122, 0.32),
+        0 4px 0 #e06d95;
+      position: relative;
+      display: flex;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    body.bg-greenscreen .spitto-outer {
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26), 0 4px 0 #e06d95;
+    }
+
+    /* 內層 2.5px 白色虛線框 */
+    .spitto-inner {
+      flex: 1;
+      border: 2.5px dashed rgba(255, 255, 255, 0.92);
+      border-radius: 12px;
+      padding: 12px 14px 10px 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: background 0.4s ease;
+    }
+
+    /* 第一輪背景：粉紅糖果垂直條紋 */
+    .spitto-bg-r1 {
+      background: repeating-linear-gradient(
+        90deg,
+        #ffd6e5 0px,
+        #ffd6e5 14px,
+        #ffc2d9 14px,
+        #ffc2d9 28px
+      );
+    }
+
+    /* 第二輪背景：亮陽光黃 + 多彩碎紙小點 (粉、天藍、橘、薄荷、紫) */
+    .spitto-bg-r2 {
+      background-color: #fff078;
+      background-image:
+        radial-gradient(circle at 8% 15%, #ff5c9d 3.5px, transparent 4px),
+        radial-gradient(circle at 91% 14%, #38bdf8 3.5px, transparent 4px),
+        radial-gradient(circle at 16% 86%, #fb923c 3.5px, transparent 4px),
+        radial-gradient(circle at 88% 84%, #34d399 4px, transparent 4.5px),
+        radial-gradient(circle at 50% 8%, #c084fc 3px, transparent 3.5px),
+        radial-gradient(circle at 6% 52%, #38bdf8 3px, transparent 3.5px),
+        radial-gradient(circle at 94% 50%, #ff5c9d 3.5px, transparent 4px),
+        radial-gradient(circle at 28% 12%, #34d399 3px, transparent 3.5px),
+        radial-gradient(circle at 74% 90%, #c084fc 3.5px, transparent 4px),
+        radial-gradient(circle at 38% 92%, #ff5c9d 3px, transparent 3.5px);
+    }
+
+    /* 內層四個角落實心白色 6px 圓點 */
+    .inner-corner-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      z-index: 15;
+      box-shadow: 0 1px 2px rgba(200, 60, 110, 0.35);
+    }
+
+    /* 上半部白色圓角刮刮窗 */
+    .scratch-window {
+      width: 100%;
+      height: 52%;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.1), 0 1px 0 rgba(255, 255, 255, 0.8);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 中央金屬銀灰色刮刮塗層容器 */
+    .scratch-coat-area {
+      position: absolute;
+      inset: 6px;
+      border-radius: 7px;
+      overflow: hidden;
+      z-index: 20;
+      transition: opacity 0.35s ease;
+    }
+
+    #scratch-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23FFD700' stroke='%23B8860B' stroke-width='2'/><text x='16' y='21' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%238B6508'>₩</text></svg>") 16 16, pointer;
+    }
+
+    /* 卡片切換彈跳翻轉動畫 */
+    @keyframes cardBounceFlip {
+      0% { transform: scale(1) rotateY(0deg); }
+      35% { transform: scale(0.92) rotateY(14deg); }
+      70% { transform: scale(1.05) rotateY(-5deg); }
+      100% { transform: scale(1) rotateY(0deg); }
+    }
+    .animate-card-flip {
+      animation: cardBounceFlip 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 揭曉彈出動畫 */
+    @keyframes popReveal {
+      0% { transform: scale(0.55); opacity: 0; }
+      75% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-reveal {
+      animation: popReveal 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 輕柔上下彈跳提示 (한 번 더 해볼까?) */
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.04); }
+    }
+    .animate-gentle-bounce {
+      animation: gentleBounce 1.35s infinite ease-in-out;
+    }
+
+    /* 大獎愛心心跳動畫 */
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.1); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.07); }
+    }
+    .animate-heart-pulse {
+      animation: heartPulse 1.25s infinite ease-in-out;
+    }
+
+    /* 刮除星光粒子 */
+    .sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 45;
+      animation: sparkleBurst 0.6s ease-out forwards;
+    }
+    @keyframes sparkleBurst {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(130deg); }
+    }
+
+    /* 第二輪飄浮立體亮面紅粉愛心 */
+    .floating-glossy-heart {
+      position: fixed;
+      bottom: -55px;
+      pointer-events: none;
+      z-index: 35;
+      filter: drop-shadow(0 5px 8px rgba(225, 29, 72, 0.35));
+      animation: floatHeartRise var(--dur) ease-in forwards;
+    }
+    @keyframes floatHeartRise {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.65) rotate(-10deg);
+        opacity: 0;
+      }
+      15% { opacity: 1; }
+      55% {
+        transform: translateY(-55vh) translateX(var(--sway)) scale(1.1) rotate(12deg);
+      }
+      100% {
+        transform: translateY(-115vh) translateX(calc(var(--sway) * -0.5)) scale(0.95) rotate(-14deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="bg-pastel flex flex-col items-center justify-center p-4 relative">
+
+  <!-- 純淨錄影模式：點擊螢幕最上方邊緣恢復工具列 -->
+  <div id="top-restore-strip" class="hidden fixed top-0 left-0 right-0 h-14 z-50 flex items-center justify-center cursor-pointer group">
+    <span class="px-3.5 py-1 rounded-full bg-black/55 text-white text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs">
+      點擊此處恢復工具列 👁️
+    </span>
+  </div>
+
+  <!-- 頂部半透明懸浮膠囊工具列 -->
+  <header id="floating-toolbar" class="fixed top-3 left-1/2 -translate-x-1/2 z-40 w-[96vw] max-w-2xl flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md shadow-md border border-pink-200/90 transition-all duration-300">
+    <button id="btn-reset" type="button"
+      class="px-2.5 py-1.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer">
+      ↻ 重新開始
+    </button>
+
+    <button id="btn-greenscreen" type="button"
+      class="px-2.5 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer">
+      🟩 綠幕模式
+    </button>
+
+    <button id="btn-sound" type="button"
+      class="px-2.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer">
+      🔊 音效
+    </button>
+
+    <button id="btn-settings" type="button"
+      class="px-2.5 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer">
+      ⚙️ 自訂韓文內容
+    </button>
+
+    <button id="btn-clean-record" type="button"
+      class="px-2.5 py-1.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-700 font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer">
+      👁️ 純淨錄影
+    </button>
+  </header>
+
+  <!-- 核心：韓國 스피또 刮刮樂票券 -->
+  <main id="spitto-card" class="spitto-outer my-auto z-20">
+    <!-- 內層虛線框 -->
+    <div id="spitto-inner" class="spitto-inner spitto-bg-r1">
+      <!-- 四個內角 6px 實心白圓點 -->
+      <span class="inner-corner-dot top-1.5 left-1.5"></span>
+      <span class="inner-corner-dot top-1.5 right-1.5"></span>
+      <span class="inner-corner-dot bottom-1.5 left-1.5"></span>
+      <span class="inner-corner-dot bottom-1.5 right-1.5"></span>
+
+      <!-- 上半部：白色圓角刮刮窗 -->
+      <div class="scratch-window">
+        <!-- 第一輪底層：左側「꽝!」＋ 右側 Q 版委屈哭哭小貼紙框 -->
+        <div id="r1-underlay" class="w-full h-full flex items-center justify-center gap-3 px-4">
+          <span id="display-lose" class="kr-sticker-kkwang text-5xl sm:text-[54px] leading-none tracking-tight">
+            꽝!
+          </span>
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-[8px] border-2 border-[#f48fb1] bg-pink-50 overflow-hidden shadow-xs flex items-center justify-center shrink-0">
+            <img id="custom-sticker-img" src="" alt="스티커" class="hidden w-full h-full object-cover">
+            <!-- 預設可愛委屈嘟嘴哭哭 Q 版角色 SVG -->
+            <svg id="default-chibi-svg" viewBox="0 0 100 100" class="w-12 h-12 sm:w-14 sm:h-14">
+              <circle cx="50" cy="54" r="36" fill="#FFE6D8" stroke="#2D1E1E" stroke-width="4"/>
+              <!-- 可愛瀏海與雙丸子頭 -->
+              <circle cx="22" cy="26" r="11" fill="#4A3228" stroke="#2D1E1E" stroke-width="3.5"/>
+              <circle cx="78" cy="26" r="11" fill="#4A3228" stroke="#2D1E1E" stroke-width="3.5"/>
+              <path d="M15 48 C18 20, 82 20, 85 48 C74 36, 62 40, 54 32 C44 42, 30 36, 15 48 Z" fill="#4A3228" stroke="#2D1E1E" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- 八字委屈眉 -->
+              <path d="M27 46 L39 41" stroke="#2D1E1E" stroke-width="4" stroke-linecap="round"/>
+              <path d="M73 46 L61 41" stroke="#2D1E1E" stroke-width="4" stroke-linecap="round"/>
+              <!-- 淚眼汪汪大眼 -->
+              <circle cx="35" cy="55" r="6.5" fill="#FFFFFF" stroke="#2D1E1E" stroke-width="3"/>
+              <circle cx="35" cy="55" r="2.8" fill="#2D1E1E"/>
+              <circle cx="65" cy="55" r="6.5" fill="#FFFFFF" stroke="#2D1E1E" stroke-width="3"/>
+              <circle cx="65" cy="55" r="2.8" fill="#2D1E1E"/>
+              <!-- 兩道淚水 -->
+              <path d="M30 62 Q27 74 30 83" stroke="#60A5FA" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <path d="M70 62 Q73 74 70 83" stroke="#60A5FA" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <!-- 粉紅腮紅 -->
+              <ellipse cx="24" cy="63" rx="5" ry="3" fill="#FF85A1" opacity="0.85"/>
+              <ellipse cx="76" cy="63" rx="5" ry="3" fill="#FF85A1" opacity="0.85"/>
+              <!-- 嘟嘴委屈小嘴 -->
+              <path d="M43 72 Q50 67 57 72" stroke="#2D1E1E" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 第二輪底層：紅黃鋸齒漫畫爆炸框 ＋「특상!」 -->
+        <div id="r2-underlay" class="hidden w-full h-full relative flex items-center justify-center">
+          <svg viewBox="0 0 320 130" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+            <!-- 紅色外層鋸齒爆炸 -->
+            <polygon points="160,3 188,24 232,7 238,34 292,22 276,53 315,67 274,83 291,114 236,101 225,126 184,108 160,128 136,108 95,126 84,101 29,114 46,83 5,67 44,53 28,22 82,34 88,7 132,24"
+              fill="#ff331f" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- 亮黃色內層爆炸光芒 -->
+            <polygon points="160,14 183,31 219,17 225,40 271,31 257,56 290,67 256,80 270,104 224,94 214,115 180,100 160,117 140,100 106,115 96,94 50,104 64,80 30,67 63,56 49,31 95,40 101,17 137,31"
+              fill="#ffe600" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+          <span id="display-burst" class="relative z-10 kr-sticker-burst text-4xl sm:text-[46px] leading-none tracking-wide">
+            특상!
+          </span>
+        </div>
+
+        <!-- 頂層金屬銀灰色刮刮塗層 (含中央浮雕獎盃) -->
+        <div id="scratch-coat-area" class="scratch-coat-area">
+          <canvas id="scratch-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- 下半部：韓綜粗白邊貼紙台詞區 -->
+      <div class="w-full h-[44%] flex flex-col items-center justify-center text-center px-1">
+        <!-- 第一行：稱呼 (삐야!) -->
+        <div id="caption-line1" class="kr-sticker-pink text-2xl sm:text-[29px] leading-tight tracking-wide">
+          삐야!
+        </div>
+
+        <!-- 第二行：狀態問句 (스피또 긁어볼래?) 或最終大獎 (영원히 사랑해♥) -->
+        <div id="caption-line2" class="kr-sticker-black text-2xl sm:text-[31px] leading-tight tracking-wide">
+          스피또 긁어볼래?
+        </div>
+
+        <!-- 第一輪刮開後出現的可點擊按鈕：한 번 더 해볼까? -->
+        <button id="btn-retry-prompt" type="button"
+          class="hidden animate-gentle-bounce kr-sticker-black text-2xl sm:text-[31px] leading-tight tracking-wide px-3 py-1 rounded-full hover:bg-white/45 active:scale-95 transition-colors cursor-pointer">
+          한 번 더 해볼까?
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部操作小提示 (綠幕或純淨模式下自動隱藏) -->
+  <p id="helper-hint" class="mt-4 text-xs sm:text-sm font-bold text-pink-700/80 bg-white/65 px-4 py-1.5 rounded-full backdrop-blur-xs transition-opacity">
+    👆 손가락이나 마우스로 은색 트로피를 긁어보세요!（用手指或滑鼠刮開銀色獎盃區）
+  </p>
+
+  <!-- 自訂韓文內容設定彈窗 (Modal) -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 sm:p-6 shadow-2xl border-4 border-pink-300 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-pink-100">
+        <h2 class="text-lg sm:text-xl font-black text-pink-600 flex items-center gap-1.5">
+          <span>⚙️</span> 自訂韓文內容 &amp; 貼紙
+        </h2>
+        <button id="btn-close-settings" type="button"
+          class="w-8 h-8 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-600 font-black flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="settings-form" class="space-y-3.5 text-left text-sm">
+        <!-- 1. 稱呼 + 快捷標籤 -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-gray-600">稱呼（粉紅白邊字）</label>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" class="chip-nickname px-2 py-0.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 text-[11px] font-bold cursor-pointer" data-val="삐야!">삐야!</button>
+              <button type="button" class="chip-nickname px-2 py-0.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 text-[11px] font-bold cursor-pointer" data-val="자기야!">자기야!</button>
+              <button type="button" class="chip-nickname px-2 py-0.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 text-[11px] font-bold cursor-pointer" data-val="공주야!">공주야!</button>
+              <button type="button" class="chip-nickname px-2 py-0.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 text-[11px] font-bold cursor-pointer" data-val="언니!">언니!</button>
+              <button type="button" class="chip-nickname px-2 py-0.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 text-[11px] font-bold cursor-pointer" data-val="오빠!">오빠!</button>
+            </div>
+          </div>
+          <input type="text" id="input-nickname" maxlength="16"
+            class="w-full px-3 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none font-bold text-gray-800">
+        </div>
+
+        <!-- 2. 第一輪問句 -->
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">第一輪問句（黑字白邊）</label>
+          <input type="text" id="input-prompt" maxlength="20"
+            class="w-full px-3 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none font-bold text-gray-800">
+        </div>
+
+        <!-- 3. 未中獎文字 & 再刮一次提示 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">未中獎文字</label>
+            <input type="text" id="input-lose" maxlength="10"
+              class="w-full px-3 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none font-bold text-gray-800">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">再刮一次提示</label>
+            <input type="text" id="input-retry" maxlength="18"
+              class="w-full px-3 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none font-bold text-gray-800">
+          </div>
+        </div>
+
+        <!-- 4. 上傳自訂偶像小貼紙 -->
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">替換「꽝!」旁邊的小貼紙（可上傳偶像照片）</label>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 px-3 py-2 rounded-xl border-2 border-dashed border-pink-300 hover:bg-pink-50 text-pink-600 font-bold text-xs text-center cursor-pointer transition-colors">
+              <span>🖼️ 選擇偶像照片 / 貼紙</span>
+              <input type="file" id="input-sticker-upload" accept="image/*" class="hidden">
+            </label>
+            <button type="button" id="btn-restore-chibi"
+              class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold cursor-pointer">
+              恢復預設Q圖
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. 特獎印章文字 -->
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">特獎爆炸印章文字</label>
+          <input type="text" id="input-burst" maxlength="10"
+            class="w-full px-3 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none font-bold text-gray-800">
+        </div>
+
+        <!-- 6. 最終大獎文字 + 快捷標籤 -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-gray-600">最終大獎文字</label>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" class="chip-prize px-2 py-0.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer" data-val="영원히 사랑해♥">영원히 사랑해♥</button>
+              <button type="button" class="chip-prize px-2 py-0.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer" data-val="제일 사랑해상♥">제일 사랑해상♥</button>
+              <button type="button" class="chip-prize px-2 py-0.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer" data-val="평생 내 거야♥">평생 내 거야♥</button>
+            </div>
+          </div>
+          <input type="text" id="input-prize" maxlength="20"
+            class="w-full px-3 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none font-bold text-gray-800">
+        </div>
+
+        <!-- 底部按鈕 -->
+        <div class="pt-3 flex items-center gap-2">
+          <button type="button" id="btn-reset-defaults"
+            class="px-3.5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs sm:text-sm cursor-pointer">
+            恢復預設韓文
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black text-sm shadow-md cursor-pointer">
+            儲存並重新開始 💖
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ==========================================
+      // 1. 韓文原版預設資料與狀態管理
+      // ==========================================
+      const STORAGE_KEY = 'kr_spitto_fancall_v1';
+      const DEFAULT_CONFIG = {
+        nickname: '삐야!',
+        prompt: '스피또 긁어볼래?',
+        lose: '꽝!',
+        retry: '한 번 더 해볼까?',
+        burst: '특상!',
+        prize: '영원히 사랑해♥',
+        stickerDataUrl: ''
+      };
+
+      let config = { ...DEFAULT_CONFIG };
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          config = { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+
+      let round = 1; // 1: 第一輪 (꽝!), 2: 第二輪 (특상! + 영원히 사랑해♥)
+      let isRevealed = false;
+      let isScratching = false;
+      let lastPos = null;
+      let lastAudioTick = 0;
+      let soundEnabled = true;
+      let isGreenScreen = false;
+      let isCleanMode = false;
+      let heartInterval = null;
+
+      // DOM 元素
+      const bodyEl = document.body;
+      const toolbarEl = document.getElementById('floating-toolbar');
+      const topRestoreStrip = document.getElementById('top-restore-strip');
+      const helperHint = document.getElementById('helper-hint');
+
+      const btnReset = document.getElementById('btn-reset');
+      const btnGreenscreen = document.getElementById('btn-greenscreen');
+      const btnSound = document.getElementById('btn-sound');
+      const btnSettings = document.getElementById('btn-settings');
+      const btnCleanRecord = document.getElementById('btn-clean-record');
+
+      const spittoCard = document.getElementById('spitto-card');
+      const spittoInner = document.getElementById('spitto-inner');
+      const r1Underlay = document.getElementById('r1-underlay');
+      const r2Underlay = document.getElementById('r2-underlay');
+      const displayLose = document.getElementById('display-lose');
+      const displayBurst = document.getElementById('display-burst');
+      const customStickerImg = document.getElementById('custom-sticker-img');
+      const defaultChibiSvg = document.getElementById('default-chibi-svg');
+
+      const scratchCoatArea = document.getElementById('scratch-coat-area');
+      const canvas = document.getElementById('scratch-canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      const captionLine1 = document.getElementById('caption-line1');
+      const captionLine2 = document.getElementById('caption-line2');
+      const btnRetryPrompt = document.getElementById('btn-retry-prompt');
+
+      // Modal 元素
+      const settingsModal = document.getElementById('settings-modal');
+      const btnCloseSettings = document.getElementById('btn-close-settings');
+      const settingsForm = document.getElementById('settings-form');
+      const inputNickname = document.getElementById('input-nickname');
+      const inputPrompt = document.getElementById('input-prompt');
+      const inputLose = document.getElementById('input-lose');
+      const inputRetry = document.getElementById('input-retry');
+      const inputBurst = document.getElementById('input-burst');
+      const inputPrize = document.getElementById('input-prize');
+      const inputStickerUpload = document.getElementById('input-sticker-upload');
+      const btnRestoreChibi = document.getElementById('btn-restore-chibi');
+      const btnResetDefaults = document.getElementById('btn-reset-defaults');
+
+      // ==========================================
+      // 2. Web Audio API 合成音效 (刮除沙沙聲 / 搞笑落空 / 中獎歡呼)
+      // ==========================================
+      let audioCtx = null;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playScratchSound() {
+        if (!soundEnabled) return;
+        const now = Date.now();
+        if (now - lastAudioTick < 65) return;
+        lastAudioTick = now;
+
+        try {
+          initAudio();
+          if (!audioCtx) return;
+          const samples = Math.floor(audioCtx.sampleRate * 0.04);
+          const buffer = audioCtx.createBuffer(1, samples, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < samples; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (samples * 0.45));
+          }
+
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+
+          const bandpass = audioCtx.createBiquadFilter();
+          bandpass.type = 'bandpass';
+          bandpass.frequency.value = 2500 + Math.random() * 650;
+          bandpass.Q.value = 1.5;
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.008, audioCtx.currentTime + 0.04);
+
+          noise.connect(bandpass);
+          bandpass.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start();
+        } catch (e) {}
+      }
+
+      function playLoseSound() {
+        if (!soundEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+          const t = audioCtx.currentTime;
+          [392.0, 311.13].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            const st = t + idx * 0.16;
+            osc.frequency.setValueAtTime(freq, st);
+            if (idx === 1) {
+              osc.frequency.exponentialRampToValueAtTime(246.94, st + 0.34);
+            }
+            gain.gain.setValueAtTime(0.22, st);
+            gain.gain.exponentialRampToValueAtTime(0.01, st + 0.36);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(st);
+            osc.stop(st + 0.38);
+          });
+        } catch (e) {}
+      }
+
+      function playWinChime() {
+        if (!soundEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+          const t = audioCtx.currentTime;
+          const notes = [
+            { f: 523.25, d: 0.00, len: 0.14 },
+            { f: 659.25, d: 0.11, len: 0.14 },
+            { f: 783.99, d: 0.22, len: 0.14 },
+            { f: 1046.5, d: 0.33, len: 0.65 },
+            { f: 783.99, d: 0.33, len: 0.65 }
+          ];
+          notes.forEach(n => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            const st = t + n.d;
+            osc.frequency.setValueAtTime(n.f, st);
+            gain.gain.setValueAtTime(0.01, st);
+            gain.gain.linearRampToValueAtTime(0.2, st + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.005, st + n.len);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(st);
+            osc.stop(st + n.len + 0.03);
+          });
+        } catch (e) {}
+      }
+
+      // ==========================================
+      // 3. 繪製銀灰色金屬塗層與浮雕獎盃圖示
+      // ==========================================
+      function renderSilverTrophyCoat() {
+        const rect = scratchCoatArea.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.globalCompositeOperation = 'source-over';
+        scratchCoatArea.style.opacity = '1';
+        scratchCoatArea.style.pointerEvents = 'auto';
+
+        const w = rect.width;
+        const h = rect.height;
+
+        // 金屬銀灰漸層底色 (#b8bcc2 搭配柔和光澤)
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#b4b8bf');
+        grad.addColorStop(0.3, '#d0d4da');
+        grad.addColorStop(0.55, '#b8bcc2');
+        grad.addColorStop(0.8, '#cacfd6');
+        grad.addColorStop(1, '#aeb3ba');
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 細膩斜向拉絲光澤
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 2.5;
+        for (let x = -h; x < w + h; x += 20) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + h, h);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 中央深銀灰浮雕獎盃圖示
+        drawEmbossedTrophyIcon(ctx, w / 2, h / 2, Math.min(w, h) * 0.62);
+      }
+
+      function drawEmbossedTrophyIcon(context, cx, cy, size) {
+        context.save();
+        context.translate(cx, cy);
+        const s = size / 64;
+        context.scale(s, s);
+
+        function trophyPath() {
+          context.beginPath();
+          // 杯身
+          context.moveTo(-16, -22);
+          context.lineTo(16, -22);
+          context.lineTo(14, -4);
+          context.quadraticCurveTo(13, 8, 0, 10);
+          context.quadraticCurveTo(-13, 8, -14, -4);
+          context.closePath();
+
+          // 左把手
+          context.moveTo(-15, -18);
+          context.bezierCurveTo(-26, -18, -26, -4, -14, -3);
+          context.lineTo(-14, -7);
+          context.bezierCurveTo(-21, -7, -21, -14, -15, -14);
+
+          // 右把手
+          context.moveTo(15, -18);
+          context.bezierCurveTo(26, -18, 26, -4, 14, -3);
+          context.lineTo(14, -7);
+          context.bezierCurveTo(21, -7, 21, -14, 15, -14);
+
+          // 杯腳
+          context.moveTo(-3, 9);
+          context.lineTo(3, 9);
+          context.lineTo(4, 18);
+          context.lineTo(-4, 18);
+          context.closePath();
+
+          // 底座
+          context.moveTo(-13, 18);
+          context.lineTo(13, 18);
+          context.lineTo(15, 24);
+          context.lineTo(-15, 24);
+          context.closePath();
+        }
+
+        // 右下白亮浮雕邊
+        context.save();
+        context.translate(1.2, 1.4);
+        trophyPath();
+        context.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        context.fill();
+        context.restore();
+
+        // 左上暗灰凹槽邊
+        context.save();
+        context.translate(-1, -1);
+        trophyPath();
+        context.fillStyle = 'rgba(85, 92, 104, 0.55)';
+        context.fill();
+        context.restore();
+
+        // 主體深銀灰填充
+        trophyPath();
+        context.fillStyle = '#969ca6';
+        context.fill();
+
+        context.restore();
+      }
+
+      // ==========================================
+      // 4. 滑鼠與觸控刮除互動 (>45% 自動平滑揭曉)
+      // ==========================================
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const t = e.touches && e.touches[0];
+        const clientX = t ? t.clientX : e.clientX;
+        const clientY = t ? t.clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top,
+          clientX,
+          clientY
+        };
+      }
+
+      function spawnSparkle(clientX, clientY) {
+        if (Math.random() > 0.5) return;
+        const icons = round === 1 ? ['✨', '💗', '⭐'] : ['✨', '💛', '💖', '🌟'];
+        const el = document.createElement('span');
+        el.className = 'sparkle-particle text-sm';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = `${clientX}px`;
+        el.style.top = `${clientY}px`;
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 18 + Math.random() * 26;
+        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 600);
+      }
+
+      function scratchAt(pos) {
+        if (isRevealed) return;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 36;
+
+        ctx.beginPath();
+        if (lastPos) {
+          ctx.moveTo(lastPos.x, lastPos.y);
+        } else {
+          ctx.moveTo(pos.x, pos.y);
+        }
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+
+        lastPos = { x: pos.x, y: pos.y };
+        playScratchSound();
+        spawnSparkle(pos.clientX, pos.clientY);
+      }
+
+      function checkScratchedPercentage() {
+        if (isRevealed) return;
+        try {
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const pixels = img.data;
+          let cleared = 0;
+          const step = 16 * 4;
+          const totalSamples = Math.floor(pixels.length / step);
+
+          for (let i = 3; i < pixels.length; i += step) {
+            if (pixels[i] < 128) cleared++;
+          }
+
+          if ((cleared / totalSamples) * 100 > 45) {
+            revealStageResult();
+          }
+        } catch (e) {}
+      }
+
+      // ==========================================
+      // 5. 揭曉第一輪 / 第二輪結果與全螢幕愛心彩帶
+      // ==========================================
+      function renderFormattedPrizeText(targetEl, rawText) {
+        // 將愛心符號 ♥ 渲染為鮮豔紅色愛心
+        targetEl.innerHTML = '';
+        const parts = rawText.split(/(♥|❤️|❤)/g);
+        parts.forEach(part => {
+          if (part === '♥' || part === '❤️' || part === '❤') {
+            const heartSpan = document.createElement('span');
+            heartSpan.style.color = '#ff1e56';
+            heartSpan.textContent = '♥';
+            targetEl.appendChild(heartSpan);
+          } else if (part) {
+            targetEl.appendChild(document.createTextNode(part));
+          }
+        });
+      }
+
+      function revealStageResult() {
+        if (isRevealed) return;
+        isRevealed = true;
+        isScratching = false;
+
+        // 平滑淡出銀灰塗層
+        scratchCoatArea.style.opacity = '0';
+        scratchCoatArea.style.pointerEvents = 'none';
+
+        if (round === 1) {
+          playLoseSound();
+          r1Underlay.classList.add('animate-pop-reveal');
+
+          // 下方台詞過渡為置中彈跳的「한 번 더 해볼까?」可點擊提示
+          captionLine1.classList.add('hidden');
+          captionLine2.classList.add('hidden');
+          btnRetryPrompt.textContent = config.retry;
+          btnRetryPrompt.classList.remove('hidden');
+        } else {
+          playWinChime();
+          r2Underlay.classList.add('animate-pop-reveal');
+
+          // 下方台詞顯示「영원히 사랑해♥」(帶鮮紅愛心)
+          captionLine1.classList.add('hidden');
+          btnRetryPrompt.classList.add('hidden');
+          captionLine2.classList.remove('hidden');
+          renderFormattedPrizeText(captionLine2, config.prize);
+          captionLine2.classList.add('animate-heart-pulse');
+
+          triggerCelebrationEffects();
+        }
+      }
+
+      function triggerCelebrationEffects() {
+        // 1. 多彩彩帶噴發
+        if (typeof confetti === 'function') {
+          const colors = ['#ff2e7e', '#ffe600', '#38bdf8', '#fb923c', '#34d399', '#c084fc'];
+          confetti({
+            particleCount: 85,
+            spread: 80,
+            origin: { y: 0.58 },
+            colors
+          });
+          setTimeout(() => {
+            confetti({
+              particleCount: 55,
+              angle: 60,
+              spread: 65,
+              origin: { x: 0.06, y: 0.65 },
+              colors
+            });
+            confetti({
+              particleCount: 55,
+              angle: 120,
+              spread: 65,
+              origin: { x: 0.94, y: 0.65 },
+              colors
+            });
+          }, 250);
+        }
+
+        // 2. 全螢幕飄浮立體亮面紅粉愛心
+        clearInterval(heartInterval);
+        let count = 0;
+        heartInterval = setInterval(() => {
+          spawnFloatingHeart();
+          count++;
+          if (count >= 24) clearInterval(heartInterval);
+        }, 180);
+      }
+
+      function spawnFloatingHeart() {
+        const el = document.createElement('div');
+        el.className = 'floating-glossy-heart';
+        el.style.left = `${Math.random() * 88 + 6}%`;
+        el.style.setProperty('--dur', `${2.7 + Math.random() * 1.7}s`);
+        el.style.setProperty('--sway', `${(Math.random() - 0.5) * 75}px`);
+
+        const isPink = Math.random() > 0.55;
+        const c1 = isPink ? '#ff85b3' : '#ff5277';
+        const c2 = isPink ? '#ff2e7e' : '#d90429';
+        const size = 28 + Math.floor(Math.random() * 16);
+
+        el.innerHTML = `
+          <svg width="${size}" height="${size}" viewBox="0 0 36 36">
+            <defs>
+              <radialGradient id="hg_${countId()}" cx="32%" cy="28%" r="70%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                <stop offset="28%" stop-color="${c1}"/>
+                <stop offset="100%" stop-color="${c2}"/>
+              </radialGradient>
+            </defs>
+            <path d="M18 31.5C18 31.5 4 22.2 4 12.2C4 7.4 7.8 4 12.2 4C15.1 4 17.2 5.6 18 7.5C18.8 5.6 20.9 4 23.8 4C28.2 4 32 7.4 32 12.2C32 22.2 18 31.5 18 31.5Z"
+              fill="url(#hg_${lastGradientId})" stroke="#ffffff" stroke-width="1.5"/>
+          </svg>
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4600);
+      }
+
+      let gradientCounter = 0;
+      let lastGradientId = 0;
+      function countId() {
+        lastGradientId = ++gradientCounter;
+        return lastGradientId;
+      }
+
+      // ==========================================
+      // 6. 切換回合與同步 UI
+      // ==========================================
+      function syncCustomSticker() {
+        if (config.stickerDataUrl) {
+          customStickerImg.src = config.stickerDataUrl;
+          customStickerImg.classList.remove('hidden');
+          defaultChibiSvg.classList.add('hidden');
+        } else {
+          customStickerImg.classList.add('hidden');
+          defaultChibiSvg.classList.remove('hidden');
+        }
+      }
+
+      function initRound(targetRound, withBounce = false) {
+        round = targetRound;
+        isRevealed = false;
+        isScratching = false;
+        lastPos = null;
+        clearInterval(heartInterval);
+        document.querySelectorAll('.floating-glossy-heart').forEach(el => el.remove());
+
+        if (withBounce) {
+          spittoCard.classList.remove('animate-card-flip');
+          void spittoCard.offsetWidth;
+          spittoCard.classList.add('animate-card-flip');
+        }
+
+        // 套用文字與小貼紙
+        displayLose.textContent = config.lose;
+        displayBurst.textContent = config.burst;
+        btnRetryPrompt.textContent = config.retry;
+        syncCustomSticker();
+
+        captionLine2.classList.remove('animate-heart-pulse');
+
+        if (round === 1) {
+          spittoInner.classList.remove('spitto-bg-r2');
+          spittoInner.classList.add('spitto-bg-r1');
+
+          r1Underlay.classList.remove('hidden', 'animate-pop-reveal');
+          r2Underlay.classList.add('hidden');
+          r2Underlay.classList.remove('animate-pop-reveal');
+
+          captionLine1.textContent = config.nickname;
+          captionLine1.classList.remove('hidden');
+
+          captionLine2.textContent = config.prompt;
+          captionLine2.classList.remove('hidden');
+          btnRetryPrompt.classList.add('hidden');
+        } else {
+          // 第二輪：切換為陽光黃碎紙背景，並恢復銀灰獎盃刮刮塗層
+          spittoInner.classList.remove('spitto-bg-r1');
+          spittoInner.classList.add('spitto-bg-r2');
+
+          r1Underlay.classList.add('hidden');
+          r2Underlay.classList.remove('hidden', 'animate-pop-reveal');
+
+          captionLine1.textContent = config.nickname;
+          captionLine1.classList.remove('hidden');
+
+          captionLine2.textContent = config.prompt;
+          captionLine2.classList.remove('hidden');
+          btnRetryPrompt.classList.add('hidden');
+        }
+
+        renderSilverTrophyCoat();
+      }
+
+      // ==========================================
+      // 7. 互動監聽器與工具列功能
+      // ==========================================
+      // 滑鼠刮除
+      canvas.addEventListener('mousedown', (e) => {
+        isScratching = true;
+        lastPos = null;
+        scratchAt(getPointerPos(e));
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isScratching) return;
+        scratchAt(getPointerPos(e));
+      });
+      window.addEventListener('mouseup', () => {
+        if (!isScratching) return;
+        isScratching = false;
+        lastPos = null;
+        checkScratchedPercentage();
+      });
+
+      // 觸控刮除
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        isScratching = true;
+        lastPos = null;
+        scratchAt(getPointerPos(e));
+      }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (!isScratching) return;
+        scratchAt(getPointerPos(e));
+      }, { passive: false });
+      canvas.addEventListener('touchend', () => {
+        if (!isScratching) return;
+        isScratching = false;
+        lastPos = null;
+        checkScratchedPercentage();
+      });
+
+      // 點擊「한 번 더 해볼까?」進入第二輪
+      btnRetryPrompt.addEventListener('click', () => {
+        initAudio();
+        initRound(2, true);
+      });
+
+      // 工具列 1：重新開始
+      btnReset.addEventListener('click', () => {
+        initRound(1, true);
+      });
+
+      // 工具列 2：綠幕模式切換 (#00b140)
+      btnGreenscreen.addEventListener('click', () => {
+        isGreenScreen = !isGreenScreen;
+        if (isGreenScreen) {
+          bodyEl.classList.remove('bg-pastel');
+          bodyEl.classList.add('bg-greenscreen');
+          btnGreenscreen.textContent = '🌸 奶油粉背景';
+          helperHint.classList.add('opacity-0', 'pointer-events-none');
+        } else {
+          bodyEl.classList.remove('bg-greenscreen');
+          bodyEl.classList.add('bg-pastel');
+          btnGreenscreen.textContent = '🟩 綠幕模式';
+          if (!isCleanMode) {
+            helperHint.classList.remove('opacity-0', 'pointer-events-none');
+          }
+        }
+      });
+
+      // 工具列 3：音效開關
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = soundEnabled ? '🔊 音效' : '🔇 靜音';
+        if (soundEnabled) initAudio();
+      });
+
+      // 工具列 5：純淨錄影模式 (隱藏工具列，點擊螢幕頂部恢復)
+      function setCleanMode(active) {
+        isCleanMode = active;
+        if (isCleanMode) {
+          toolbarEl.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
+          helperHint.classList.add('opacity-0', 'pointer-events-none');
+          topRestoreStrip.classList.remove('hidden');
+        } else {
+          toolbarEl.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
+          if (!isGreenScreen) {
+            helperHint.classList.remove('opacity-0', 'pointer-events-none');
+          }
+          topRestoreStrip.classList.add('hidden');
+        }
+      }
+
+      btnCleanRecord.addEventListener('click', () => setCleanMode(true));
+      topRestoreStrip.addEventListener('click', () => setCleanMode(false));
+
+      // 工具列 4：開啟自訂韓文設定 Modal
+      btnSettings.addEventListener('click', () => {
+        inputNickname.value = config.nickname;
+        inputPrompt.value = config.prompt;
+        inputLose.value = config.lose;
+        inputRetry.value = config.retry;
+        inputBurst.value = config.burst;
+        inputPrize.value = config.prize;
+
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      });
+
+      function closeModal() {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      }
+      btnCloseSettings.addEventListener('click', closeModal);
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeModal();
+      });
+
+      // 稱呼快捷按鈕
+      document.querySelectorAll('.chip-nickname').forEach(btn => {
+        btn.addEventListener('click', () => {
+          inputNickname.value = btn.dataset.val;
+        });
+      });
+
+      // 大獎快捷按鈕
+      document.querySelectorAll('.chip-prize').forEach(btn => {
+        btn.addEventListener('click', () => {
+          inputPrize.value = btn.dataset.val;
+        });
+      });
+
+      // 上傳自訂貼紙圖片
+      inputStickerUpload.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          config.stickerDataUrl = ev.target.result;
+          syncCustomSticker();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      btnRestoreChibi.addEventListener('click', () => {
+        config.stickerDataUrl = '';
+        inputStickerUpload.value = '';
+        syncCustomSticker();
+      });
+
+      // 恢復預設韓文
+      btnResetDefaults.addEventListener('click', () => {
+        inputNickname.value = DEFAULT_CONFIG.nickname;
+        inputPrompt.value = DEFAULT_CONFIG.prompt;
+        inputLose.value = DEFAULT_CONFIG.lose;
+        inputRetry.value = DEFAULT_CONFIG.retry;
+        inputBurst.value = DEFAULT_CONFIG.burst;
+        inputPrize.value = DEFAULT_CONFIG.prize;
+      });
+
+      // 儲存設定至 localStorage 並重新開始
+      settingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        config.nickname = inputNickname.value.trim() || DEFAULT_CONFIG.nickname;
+        config.prompt = inputPrompt.value.trim() || DEFAULT_CONFIG.prompt;
+        config.lose = inputLose.value.trim() || DEFAULT_CONFIG.lose;
+        config.retry = inputRetry.value.trim() || DEFAULT_CONFIG.retry;
+        config.burst = inputBurst.value.trim() || DEFAULT_CONFIG.burst;
+        config.prize = inputPrize.value.trim() || DEFAULT_CONFIG.prize;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch (err) {}
+
+        closeModal();
+        initRound(1, true);
+      });
+
+      // 視窗縮放時重繪銀灰色塗層
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (!isRevealed) renderSilverTrophyCoat();
+        }, 140);
+      });
+
+      // 啟動第一輪
+      initRound(1, false);
+    });
+  </script>
+</body>
+</html>
